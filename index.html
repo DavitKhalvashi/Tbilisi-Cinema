@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ka">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#10100f" />
+    <meta
+      name="description"
+      content="თბილისის კინოთეატრების ინტერაქტიული ისტორია. პირველი სეანსი, ძველი დარბაზები, აფიშები და დღევანდელი ქალაქი."
+    />
+    <title>ქალაქი, რომელიც კინოს უყურებდა · კინომეხსიერება</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="preload" href="assets/fonts/Georgian.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="assets/images/apollo.png" as="image" />
+    <link rel="stylesheet" href="vendor/leaflet.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script defer src="vendor/leaflet.js"></script>
+    <script defer src="vendor/d3.min.js"></script>
+    <script defer src="data/sources.js"></script>
+    <script defer src="data/places.js"></script>
+    <script defer src="data/districts.js"></script>
+    <script defer src="data/covers.js"></script>
+    <script defer src="data/events.js"></script>
+    <script defer src="data/photos.js"></script>
+    <script defer src="js/store.js"></script>
+    <script defer src="js/timeline.js"></script>
+    <script defer src="js/gallery.js"></script>
+    <script defer src="js/map.js"></script>
+    <script defer src="js/chart.js"></script>
+    <script defer src="js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#timeline">გადასვლა ქრონიკაზე</a>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="zoom" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></symbol>
+      <symbol id="pin" viewBox="0 0 24 24">
+        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+        <circle cx="12" cy="10" r="2.8" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      <symbol id="grid" viewBox="0 0 24 24">
+        <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z" />
+      </symbol>
+      <symbol id="compare-icon" viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6m6 0h6V5h-6" /></symbol>
+    </svg>
+    <header id="header">
+      <div class="wrap head-row">
+        <a href="#home" class="logo"
+          ><img width="41" height="38" src="assets/mark.svg" alt="" />კინომეხსიერება</a
+        >
+        <nav id="nav" aria-label="მთავარი">
+          <a href="#timeline">ქრონიკა</a>
+          <a href="#gallery">ფოტოარქივი</a>
+          <a href="#map">რუკა</a>
+          <a href="#data">მონაცემები</a>
+          <button class="open-info">პროექტი</button>
+        </nav>
+        <div class="utilities">
+          <button id="audio" aria-label="პროექტორის ხმა" aria-pressed="false" title="პროექტორის ხმა">
+            <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span
+            ><span id="sound-text">ხმა</span>
+          </button>
+          <button id="menu" aria-label="მენიუ" aria-controls="nav" aria-expanded="false">
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section id="home" aria-label="შესავალი">
+        <div id="backdrop">
+          <img
+            class="cover active"
+            fetchpriority="high"
+            src="assets/images/apollo.png"
+            alt="ელექტროთეატრი აპოლო მიხეილის პროსპექტზე"
+          />
+        </div>
+        <div class="shade"></div>
+        <div class="grain"></div>
+        <div class="wrap cover-inner">
+          <div class="lead">
+            <div class="kicker">თბილისი <span>1896 — დღეს</span></div>
+            <h1>ქალაქი,<br />რომელიც კინოს<br />უყურებდა<span>.</span></h1>
+            <p>
+              თბილისის კინოთეატრების ისტორია პირველი<br class="desk" />
+              „ცოცხალი სურათებიდან“ დღევანდელ დარბაზებამდე.
+            </p>
+            <a href="#timeline" class="primary" id="start"
+              ><svg><use href="#play" /></svg>ისტორიის დაწყება</a
+            >
+          </div>
+          <div class="cover-foot">
+            <div class="pager">
+              <button class="circle prev" id="cover-prev" aria-label="წინა ხედი">
+                <svg><use href="#chev" /></svg>
+              </button>
+              <button class="circle" id="cover-next" aria-label="შემდეგი ხედი">
+                <svg><use href="#chev" /></svg>
+              </button>
+              <div class="counter">
+                <b id="cover-page">01</b><span class="meter"><i></i></span><span id="cover-total">05</span>
+              </div>
+            </div>
+            <button id="credit" aria-live="polite">
+              <svg><use href="#pin" /></svg
+              ><span id="cover-text">კინოთეატრი „აპოლო“<small>მიხეილის პროსპექტი</small></span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <noscript>ქრონიკის, ფოტოების, რუკისა და გრაფიკის სანახავად ჩართე JavaScript.</noscript>
+      <section id="timeline" class="chapter wrap">
+        <div class="kicker">ქრონიკა</div>
+        <div class="sectionline">
+          <h2>თბილისი სეანსიდან სეანსამდე</h2>
+          <div class="pager">
+            <span class="count" id="time-count"></span>
+            <button class="circle prev" id="time-prev" aria-label="წინა მოვლენა">
+              <svg><use href="#chev" /></svg>
+            </button>
+            <button class="circle" id="time-next" aria-label="შემდეგი მოვლენა">
+              <svg><use href="#chev" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="legend"></div>
+        <div class="rail" id="rail" role="group" aria-label="მოვლენები წლების მიხედვით"></div>
+        <div id="highlight" hidden><span></span><button class="under">მონიშვნის მოხსნა</button></div>
+        <article class="story">
+          <button class="story-img" aria-label="ფოტოს გადიდება">
+            <img id="story-image" alt="" /><span class="expand"
+              ><svg><use href="#zoom" /></svg
+            ></span>
+          </button>
+          <div id="story-copy" aria-live="polite">
+            <div class="story-date"><strong id="year"></strong><span id="date"></span></div>
+            <h3 id="event-name"></h3>
+            <p id="event-text"></p>
+            <a id="event-source" class="source" target="_blank" rel="noopener"></a>
+            <div class="connections">
+              <a id="story-map" href="#map"
+                ><svg><use href="#pin" /></svg><span></span
+              ></a>
+              <a href="#gallery"
+                ><svg><use href="#grid" /></svg>ფოტოარქივი</a
+              >
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="gallery" class="chapter">
+        <div class="wrap">
+          <div class="kicker">ფოტოარქივი</div>
+          <div class="sectionline">
+            <h2>რა დარჩა კადრში</h2>
+            <button class="outline" id="compare">
+              <svg><use href="#compare-icon" /></svg>„აპოლო“ მაშინ და ახლა
+            </button>
+          </div>
+          <div class="gallery-layout">
+            <button id="photo-stage" aria-label="გადიდებული ფოტო">
+              <img id="photo" alt="" /><span class="expand"
+                ><svg><use href="#zoom" /></svg
+              ></span>
+            </button>
+            <div class="caption">
+              <div id="photo-info" aria-live="polite">
+                <span class="meta" id="photo-place"></span>
+                <h3 id="photo-title"></h3>
+                <p id="photo-caption"></p>
+                <a class="source" id="photo-source" target="_blank" rel="noopener"></a>
+                <div class="connections">
+                  <a href="#timeline" id="photo-time"></a
+                  ><a href="#map"
+                    ><svg><use href="#pin" /></svg>რუკაზე</a
+                  >
+                </div>
+              </div>
+              <div class="pager">
+                <button class="circle prev" id="gallery-prev" aria-label="წინა ფოტო">
+                  <svg><use href="#chev" /></svg>
+                </button>
+                <button class="circle" id="gallery-next" aria-label="შემდეგი ფოტო">
+                  <svg><use href="#chev" /></svg>
+                </button>
+                <span id="photo-count" class="count"></span>
+              </div>
+            </div>
+          </div>
+          <div class="thumbs" id="thumbs" role="group" aria-label="კადრების არჩევა"></div>
+        </div>
+      </section>
+      <section id="map" class="chapter wrap">
+        <div class="kicker">ინტერაქტიული რუკა</div>
+        <div class="sectionline">
+          <h2>სად უყურებდა ქალაქი კინოს</h2>
+          <button class="outline" id="fit">ყველა ადგილი</button>
+        </div>
+        <p class="intro">
+          აირჩიე წერტილი ან მისამართი. წითლად მონიშნულია არჩეული ადგილი, ოქროსფრად კი იმავე ათწლეულის სხვა
+          ადგილები.
+        </p>
+        <div class="map-layout">
+          <div id="leaf" aria-label="თბილისის კინოთეატრების რუკა"></div>
+          <aside id="places-panel">
+            <label for="place-search">ადგილები <span class="count" id="place-count"></span></label>
+            <input type="search" id="place-search" placeholder="მოძებნე კინო ან ქუჩა" autocomplete="off" />
+            <div id="place-list"></div>
+          </aside>
+        </div>
+        <small class="map-note"
+          >წრეში ჩაწერილი რიცხვი ახლომდებარე ადგილების რაოდენობაა. მის გასაშლელად დააჭირე წრეს.</small
+        >
+      </section>
+      <section id="data" class="chapter">
+        <div class="wrap">
+          <div class="kicker">მონაცემები</div>
+          <div class="sectionline">
+            <h2>დარბაზების ბიოგრაფია</h2>
+            <button id="csv" class="outline">მონაცემები · CSV</button>
+          </div>
+          <p class="intro">
+            თითოეული სვეტი აჩვენებს ამ ქრონიკაში შესული მოვლენების რაოდენობას ათწლეულის მიხედვით. აირჩიე
+            სვეტი, რომ შესაბამისი ამბები ქრონიკაზე მონიშნო.
+          </p>
+          <div class="legend"></div>
+          <div class="chartbox">
+            <div id="chart"></div>
+            <div id="tip" role="tooltip" hidden></div>
+          </div>
+          <p class="chart-note">
+            ჰორიზონტალურად მოცემულია ათწლეულის დასაწყისი. ცარიელი სვეტი ნიშნავს, რომ ამ პერიოდის ამბავი
+            ჩვენს შერჩევაში არ მოხვდა. გრაფიკი ქალაქის ყველა მოქმედ კინოთეატრს არ ითვლის.
+          </p>
+          <div id="results">
+            <div>
+              <h3 id="decade-label"></h3>
+              <p id="decade-summary"></p>
+              <a class="under" href="#timeline" id="to-timeline">ქრონიკაზე ნახვა</a>
+            </div>
+            <div id="decade-events"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="logo" href="#home"
+        ><img src="assets/mark.svg" alt="" width="32" height="30" />კინომეხსიერება</a
+      ><button class="open-info">პროექტი და წყაროები</button><a href="#home">დასაწყისში დაბრუნება</a>
+    </footer>
+    <dialog id="viewer" aria-label="ფოტოს გადიდება">
+      <button class="circle close" aria-label="დახურვა">
+        <svg><use href="#close" /></svg>
+      </button>
+      <div id="full">
+        <button class="circle prev" id="full-prev" aria-label="წინა ფოტო">
+          <svg><use href="#chev" /></svg></button
+        ><img id="full-image" alt="" src="assets/images/apollo.png" /><button
+          class="circle"
+          id="full-next"
+          aria-label="შემდეგი ფოტო"
+        >
+          <svg><use href="#chev" /></svg>
+        </button>
+      </div>
+      <div id="comparison" hidden>
+        <div class="pair">
+          <img src="assets/images/apollo.png" alt="აპოლოს ძველი ხედი" /><img
+            src="assets/images/apollo-new.jpg"
+            alt="აპოლოს თანამედროვე ხედი"
+          /><i></i><span>მაშინ</span><span>ახლა</span>
+        </div>
+        <input type="range" id="wipe" min="0" max="100" value="50" aria-label="ფოტოების გამყოფი" />
+      </div>
+      <div id="full-caption" aria-live="polite"></div>
+    </dialog>
+    <dialog id="about" aria-labelledby="about-title">
+      <button class="circle close" aria-label="დახურვა">
+        <svg><use href="#close" /></svg>
+      </button>
+      <div class="kicker">პროექტი</div>
+      <h2 id="about-title">ქალაქი, რომელიც კინოს უყურებდა</h2>
+      <p>
+        თბილისში კინოს სანახავად ჯერ თეატრში მიდიოდნენ, მერე ბაღში, გამზირზე, ბოლოს კი სავაჭრო ცენტრის ზედა
+        სართულზეც. ამ გზას დარბაზების, აფიშებისა და მაყურებლის მოგონებების მიხედვით მივყვებით.
+      </p>
+      <p id="about-count"></p>
+      <p>
+        ქრონიკის თარიღი მოვლენას ეკუთვნის. ფოტოს გადაღების დრო და კონტექსტი ცალკეა მითითებული. მარკერი
+        შენობის ან ტერიტორიის ადგილს აჩვენებს. მიახლოებით წერტილებს განმარტება ახლავს.
+      </p>
+      <h3>წყაროები და მასალები</h3>
+      <ol id="references"></ol>
+      <p>
+        რუკის საფუძველი © OpenStreetMap-ის მონაწილეები, OpenFreeMap და OpenMapTiles. ფოტოებსა და საარქივო
+        მასალებზე უფლებები მათ მფლობელებს ეკუთვნით. პროექტორის ხმა ბრაუზერში სინთეზდება.
+      </p>
+    </dialog>
+  </body>
+</html>
